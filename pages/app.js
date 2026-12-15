@@ -1,5 +1,5 @@
 import { startScan } from "./scan.js";
-import { L, setLimits, API, WSB, clamp, T, cost, billed, bill, payers, ppOf, unit, sheets, rateOf, due, bucket, ice, kind, left, stale, goneAt, pushState, visible, pl } from "./core.js";
+import { L, setLimits, API, WSB, clamp, T, cost, billed, bill, payers, ppOf, unit, sheets, rateOf, due, bucket, ice, kind, left, stale, goneAt, pushState, visible, pl, pickupCode } from "./core.js";
 import { h, mount, mountAll, list, fileIco, swipeDown } from "./ui.js";
 import { createWrites } from "./opt.js";
 import { V, VER, vq } from "./version.js";
@@ -459,7 +459,8 @@ function actionV(j) {
         h("button", { class: "act green", "data-act": "shoppay", "data-id": id }, "Pay " + amt)]
       : [h("span", { class: "status" }, "Sent to the shop \u00b7 " + amt)];
     if (j.shop === "paid") return [h("span", { class: "status" }, "Paid \u00b7 queued at the counter")];
-    return [h("span", { class: "status" }, "Printed \u00b7 collect it at the counter")];
+    // the four digits the counter asks for: same function the desk uses, so the two screens cannot disagree
+    return [h("span", { class: "status" }, "Printed \u00b7 collect with code "), h("b", { class: "pcode" }, pickupCode(id))];
   }
   if (j.status === "open" && mine && stale(j)) {
     const hrs = Math.max(1, Math.round((goneAt(j) - Date.now()) / 36e5));

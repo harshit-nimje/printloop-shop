@@ -4,7 +4,7 @@
 
 **One trip to the xerox shop, for the whole class.**
 
-![version](https://img.shields.io/badge/version-7.0.0-2447F5?style=flat-square)
+![version](https://img.shields.io/badge/version-7.1.0-2447F5?style=flat-square)
 ![tests](https://github.com/harshit-nimje/printloop/actions/workflows/deploy.yml/badge.svg)
 ![stack](https://img.shields.io/badge/Cloudflare-Workers%20%C2%B7%20D1%20%C2%B7%20KV%20%C2%B7%20DO-F38020?style=flat-square&logo=cloudflare&logoColor=white)
 ![frontend](https://img.shields.io/badge/frontend-no%20build%20step-5F6578?style=flat-square)
@@ -40,6 +40,29 @@ phone, **Share** for phone-to-phone files, and a **To-Do** list.
 <img src="docs/screens/tools.png" width="200" alt="The Tools tab">
 </div>
 
+## What's new in 7.1.0
+
+**The counter presses print once.** 7.0.0 gave the shop a board; it still opened twelve files and printed twelve
+times, which is the same work the runner flow asked of a student. This release makes the batch one document.
+
+- **A class batch is a single PDF.** pdf-lib (already the Tools tab's engine, same CDN, same CSP) merges every paid
+  file behind a drawn cover sheet — order number, spec, sheets, amount, pickup code — and the shop prints one thing.
+  Odd two-sided files get the blank page the runner flow already used (`padFor`), so the next student's page 1 never
+  lands on the back of the last one's.
+- **`pages/desk-pdf.js` is pure, and tested as a document.** `test/shop-pdf.test.mjs` builds real PDFs, merges them,
+  and asserts the page count: cover + pages + padding. A corrupt file is skipped and named instead of taking the
+  batch down.
+- **A pickup code both screens compute.** `pickupCode(id)` in `pages/core.js` — four digits, derived, no column and
+  no round trip. The student's card shows it, the desk asks for it at hand-over, and "no code" is an explicit
+  override rather than a silent tap.
+- **The board earns its place on a counter:** search by file, student or code; `/` focuses it; a soft chime and a
+  live dot when an order lands; every row carries its code, UPI reference and spec; per-file `Open` is still there
+  for the one-off.
+- **`desk.html` now carries the cache key**, and `scripts/bump.mjs` rewrites it — a deploy that changes `desk.js`
+  and leaves a cached one on the counter was the obvious next version of a bug this repo has had before.
+
+**Version.** 7.1.0; the cache key moves to `pl-v199`.
+
 ## What's new in 7.0.0
 
 **The shop is a customer now, not a destination.** Print pooling still needs one person to stand at the counter —
@@ -74,16 +97,17 @@ Then open `/desk.html` on the shop PC and sign in.
 
 ### What this prototype does not do yet
 
-- **The browser cannot press Ctrl+P.** "Print N paid" writes the batch cover sheet and opens every paid file in
-  order; the counter still hits print on each one. Closing that needs a local print agent (or Chrome `--kiosk-printing`)
-  on the shop PC, which is a desktop install, not a deploy.
+- **The browser cannot press Ctrl+P.** A class batch is now one merged PDF behind a cover sheet, so the counter
+  presses print once per class — but it is still a press. Closing that needs a local print agent (or Chrome
+  `--kiosk-printing`) on the shop PC, which is a desktop install, not a deploy.
 - **No payment gateway.** Money moves on the shop's own UPI and the desk confirms it by hand — deliberately, because
   a gateway means a merchant account, a settlement cycle and a fee on a Rs 12 order. The `utr` column is the hook a
   gateway or a UPI webhook would fill later.
 - **No print settings on the desk.** Sides, colour and copies are chosen by the student; the desk cannot fix a wrong
   one. A "reprint as…" action is the obvious next step.
-- **No collection proof.** "Handed over" is a tap with no signature, no code and no photo. A short code shown on the
-  student's card and typed at the counter is the cheap version of that.
+- **Collection proof is a shared code, not a signature.** 7.1.0 added `pickupCode()` — four digits, derived, shown on
+  the card and typed at the counter — with an explicit override. It stops the accidental hand-over; it is not
+  evidence.
 - **The desk is one screen, one shop.** `SHOP_UPI`/`SHOP_NAME` are deployment-wide; two counters in one college would
   need a shop row and a shop id on the order.
 - **Nothing here is wired into the deploy check.** `test/shop.test.mjs` covers the six-step flow, but `/desk.html`

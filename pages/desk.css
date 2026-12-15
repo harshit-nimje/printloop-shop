@@ -29,8 +29,16 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .tile span{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--faint)}
 .tile.n b{color:var(--new)} .tile.p b{color:var(--paid)} .tile.r b{color:var(--print)} .tile.m b{color:var(--ink)}
 
+/* ---- search + tabs ---- */
+.bar{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.search{flex:1;min-width:180px;background:var(--card);border:1px solid var(--line);border-radius:999px;
+  padding:9px 15px;color:var(--ink);font:inherit;font-size:13.5px;outline:none}
+.search::placeholder{color:var(--faint)}
+.search:focus{border-color:var(--print)}
+.search::-webkit-search-cancel-button{filter:invert(.6)}
+
 /* ---- tabs ---- */
-.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
 .tab{padding:8px 13px;border-radius:999px;border:1px solid var(--line);font-size:13px;color:var(--dim)}
 .tab.on{background:var(--ink);color:#0E1116;border-color:var(--ink);font-weight:600}
 
@@ -51,6 +59,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .o .who{font-size:12px;color:var(--faint);margin-top:2px}
 .o .utr{font-size:11.5px;color:var(--new);margin-top:3px;font-variant-numeric:tabular-nums}
 .o .right{display:flex;align-items:center;gap:8px;padding-right:2px}
+/* the four digits the counter asks for at hand-over: derived from the id, printed on the student's card */
+.code{font-variant-numeric:tabular-nums;font-size:13px;letter-spacing:2px;color:var(--ink);background:#10151C;
+  border:1px solid var(--line);border-radius:7px;padding:4px 7px}
 .amt{font-variant-numeric:tabular-nums;font-weight:650;font-size:16px;margin-right:4px;white-space:nowrap}
 .badge{font-size:11px;text-transform:uppercase;letter-spacing:.6px;padding:3px 8px;border-radius:999px;border:1px solid}
 .badge.q{color:var(--new);border-color:#4a3a12;background:#241c08}
@@ -75,12 +86,31 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .gate button:disabled{background:#232A35;color:var(--faint)}
 .gate .hint{margin-top:16px;font-size:12px;color:var(--faint)}
 
+/* ---- a sheet over the board: collect, or confirm a batch ---- */
+.backdrop{position:fixed;inset:0;background:rgba(6,8,11,.72);display:grid;place-items:center;padding:20px;z-index:8;
+  opacity:0;pointer-events:none;transition:opacity .16s}
+.backdrop.on{opacity:1;pointer-events:auto}
+.sheet{width:min(420px,100%);background:#161A21;border:1px solid var(--line);border-radius:16px;padding:20px}
+.sheet h2{margin:0 0 4px;font-size:17px;font-weight:650;letter-spacing:-.2px;word-break:break-word}
+.sheet .sub{color:var(--dim);font-size:13px;margin-bottom:14px}
+.sheet .hint{color:var(--faint);font-size:12px;margin-top:12px;line-height:1.5}
+.sheet .row{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.sheet .row .b{flex:1;text-align:center;padding:12px}
+.sheet .row .b.go:disabled{background:#232A35;border-color:#232A35;color:var(--faint);cursor:not-allowed}
+.pinwrap{display:flex;justify-content:center;margin-top:6px}
+.pin{width:100%;text-align:center;letter-spacing:12px;font-size:30px;font-variant-numeric:tabular-nums;
+  background:#10151C;border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--ink);outline:none}
+.pin:focus{border-color:var(--paid)}
+.linkish{display:block;width:100%;margin-top:12px;font-size:13px;color:var(--faint);text-align:center}
+.linkish:hover{color:var(--ink)}
+
 /* ---- toast ---- */
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#E8ECF2;color:#0E1116;
   padding:11px 18px;border-radius:999px;font-size:13.5px;font-weight:550;opacity:0;pointer-events:none;transition:.2s;z-index:9}
 #toast.on{opacity:1;transform:translateX(-50%)}
 
 @media(max-width:720px){
+  .code{display:none}
   .stats{grid-template-columns:repeat(2,1fr)}
   .o{grid-template-columns:4px 1fr;gap:10px}
   .o .right{grid-column:2;justify-content:flex-start;flex-wrap:wrap;padding:0 14px 0 0}
