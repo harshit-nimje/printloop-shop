@@ -71,7 +71,7 @@ enabled = true
 binding = "DB"
 # 7.2.0 — a database of its own. `npx wrangler d1 create printloop-shop` prints the id; paste it here.
 database_name = "printloop-shop"
-database_id = "PASTE_D1_ID_HERE"
+database_id = "7f792b83-f7da-4ea0-ae9b-8b4fb4f13f72"
 
 [[kv_namespaces]]
 binding = "FILES"
