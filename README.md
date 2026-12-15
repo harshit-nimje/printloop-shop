@@ -69,6 +69,10 @@ npx wrangler kv namespace create FILES
 # 3. the schema, against the new database
 npx wrangler d1 execute printloop-shop --remote --file schema.sql
 
+# 3b. and the addresses you will test with — a fresh roster means no login code is ever sent
+#     (edit seed-shop.sql first)
+npx wrangler d1 execute printloop-shop --remote --file seed-shop.sql
+
 # 4. the site, so the first deploy has a project to land in
 npx wrangler pages project create printloop-shop --production-branch main
 
@@ -81,7 +85,9 @@ npx wrangler secret put SHOP_NAME
 #    CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
 ```
 
-Then push to `main` here and the workflow does the rest. The desk is `https://printloop-shop.pages.dev/desk.html`;
+Then push to `main` here and the workflow does the rest. Sign in on two phones with the addresses you seeded —
+both need the same branch, year, division and batch, because that is what makes them one class. The desk is
+`https://printloop-shop.pages.dev/desk.html`;
 the student app is `https://printloop-shop.pages.dev`. If your `workers.dev` subdomain is not `harshitnimje08`,
 change the one line in `pages/config.js` (and the CSP line beside it).
 
