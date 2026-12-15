@@ -11,7 +11,7 @@ export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // field that stops being sent is invisible on both sides — the client just reads undefined and renders a blank.
 export const JOB_WIRE = ["id", "batch", "owner", "file", "pages", "due", "colour", "two", "size", "copies", "note",
   "status", "runner", "sent", "wants", "pp", "amt", "hasfile", "pays", "done", "lease", "run", "created", "edited",
-  "vis", "unverified", "upi"];
+  "vis", "shop", "unverified", "upi"];
 export const T = j => j.copies + Object.values(j.wants || {}).reduce((a, b) => a + b, 0);
 // Original = print rate. Every extra copy (owner extras + classmates' +1) costs the same as the print, so
 // one number prices the whole job: sheets × Rs a sheet.

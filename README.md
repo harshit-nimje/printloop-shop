@@ -4,7 +4,7 @@
 
 **One trip to the xerox shop, for the whole class.**
 
-![version](https://img.shields.io/badge/version-6.20.10-2447F5?style=flat-square)
+![version](https://img.shields.io/badge/version-7.0.0-2447F5?style=flat-square)
 ![tests](https://github.com/harshit-nimje/printloop/actions/workflows/deploy.yml/badge.svg)
 ![stack](https://img.shields.io/badge/Cloudflare-Workers%20%C2%B7%20D1%20%C2%B7%20KV%20%C2%B7%20DO-F38020?style=flat-square&logo=cloudflare&logoColor=white)
 ![frontend](https://img.shields.io/badge/frontend-no%20build%20step-5F6578?style=flat-square)
@@ -39,6 +39,55 @@ phone, **Share** for phone-to-phone files, and a **To-Do** list.
 <img src="docs/screens/story.png" width="200" alt="The first onboarding screen">&nbsp;
 <img src="docs/screens/tools.png" width="200" alt="The Tools tab">
 </div>
+
+## What's new in 7.0.0
+
+**The shop is a customer now, not a destination.** Print pooling still needs one person to stand at the counter —
+that was always the weak joint. This release gives the counter its own screen, so nobody has to be that person.
+
+- **The runner is optional.** A student taps **Shop** on their own print instead of **Carry it**. The file stays on
+  the server (it was already there), the order appears on the shop's board, and the print is done before anyone walks
+  over. The pool flow is untouched: same feed, same run, same cap, and a job sent to the shop cannot be taken by a
+  runner.
+- **Prepaid, enforced in the statement.** `UPDATE jobs SET shop='printed' WHERE shop='paid'` — an unpaid order
+  cannot be printed by a stray tap, and there is no state in between. Money goes to the shop's own UPI; the desk
+  confirms the credit it can see on its phone, and that tap is what unlocks the print button.
+- **A new screen at `/desk.html`.** Not part of the PWA, on purpose: it is a terminal that sits on a counter, so it
+  is bigger, flatter and quieter than the phone app. PIN sign-in (12-hour staff key), four tiles, one class per
+  section, one **Print N paid** button per class that writes the batch cover sheet and opens the files chained.
+- **One column, four states.** `jobs.shop` is `''`, `q`, `paid`, `printed`, `collected`. The worker adds the column
+  itself (`src/schema.js`), so a deploy cannot outrun the migration; `migrate-v7.0.0.sql` is the hand-run copy.
+- **`utr`** is the UPI reference a student can quote, so the desk can match a credit it did not have to type in.
+
+**Version.** 7.0.0; the cache key moves to `pl-v198`.
+
+### Setting it up
+
+```
+npx wrangler secret put DESK_PIN        # the counter's PIN; without it /api/desk/login answers 503
+# in wrangler.toml [vars]
+SHOP_UPI  = "xerox@sfit"                # where students pay — the shop's own UPI, never ours
+SHOP_NAME = "SFIT Xerox"
+```
+
+Then open `/desk.html` on the shop PC and sign in.
+
+### What this prototype does not do yet
+
+- **The browser cannot press Ctrl+P.** "Print N paid" writes the batch cover sheet and opens every paid file in
+  order; the counter still hits print on each one. Closing that needs a local print agent (or Chrome `--kiosk-printing`)
+  on the shop PC, which is a desktop install, not a deploy.
+- **No payment gateway.** Money moves on the shop's own UPI and the desk confirms it by hand — deliberately, because
+  a gateway means a merchant account, a settlement cycle and a fee on a Rs 12 order. The `utr` column is the hook a
+  gateway or a UPI webhook would fill later.
+- **No print settings on the desk.** Sides, colour and copies are chosen by the student; the desk cannot fix a wrong
+  one. A "reprint as…" action is the obvious next step.
+- **No collection proof.** "Handed over" is a tap with no signature, no code and no photo. A short code shown on the
+  student's card and typed at the counter is the cheap version of that.
+- **The desk is one screen, one shop.** `SHOP_UPI`/`SHOP_NAME` are deployment-wide; two counters in one college would
+  need a shop row and a shop id on the order.
+- **Nothing here is wired into the deploy check.** `test/shop.test.mjs` covers the six-step flow, but `/desk.html`
+  itself has no browser test.
 
 ## What's new in 6.20.10
 
