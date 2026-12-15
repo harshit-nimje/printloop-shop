@@ -59,6 +59,16 @@ push here would have replaced it. Everything that names an account resource now 
 
 ### Running it live (about ten minutes, once)
 
+On Windows with a fresh Node, `npm ci` fails building `better-sqlite3` — it has no prebuilt binary for very new
+Node versions and needs Visual Studio's C++ workload. That package is the **test harness only**; nothing in a deploy
+touches it. Install without build scripts:
+
+```powershell
+npm ci --ignore-scripts
+```
+
+The tests still run on Node 22+ through the built-in `node:sqlite` fallback.
+
 ```bash
 # 1. the two bindings — each prints an id
 npx wrangler d1 create printloop-shop
