@@ -54,7 +54,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       - name: Deploy the site
-        run: ./node_modules/.bin/wrangler pages deploy pages --project-name printloop --branch main
+        run: ./node_modules/.bin/wrangler pages deploy pages --project-name printloop-shop --branch main
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -63,8 +63,8 @@ jobs:
       - name: Verify what is live
         run: |
           want=$(node -p "require('./package.json').version")
-          read_api() { curl -fsS --max-time 10 https://printloop-api.harshitnimje08.workers.dev/api/health | jq -r .ver; }
-          read_web() { curl -fsS --max-time 10 https://printloop.pages.dev/version.js | grep -o 'VER = "[0-9.]*"' | grep -o '[0-9][0-9.]*'; }
+          read_api() { curl -fsS --max-time 10 https://printloop-shop-api.harshitnimje08.workers.dev/api/health | jq -r .ver; }
+          read_web() { curl -fsS --max-time 10 https://printloop-shop.pages.dev/version.js | grep -o 'VER = "[0-9.]*"' | grep -o '[0-9][0-9.]*'; }
           # 6.20.9 — Pages says "Deployment complete" before the production alias serves the new files. This step
           # used to curl 58ms after that line, read the previous version, and fail a deploy that was fine (6.20.8).
           # Skew is still an error; it just gets 90 seconds to stop being one.

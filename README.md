@@ -4,7 +4,7 @@
 
 **One trip to the xerox shop, for the whole class.**
 
-![version](https://img.shields.io/badge/version-7.1.0-2447F5?style=flat-square)
+![version](https://img.shields.io/badge/version-7.2.0-2447F5?style=flat-square)
 ![tests](https://github.com/harshit-nimje/printloop/actions/workflows/deploy.yml/badge.svg)
 ![stack](https://img.shields.io/badge/Cloudflare-Workers%20%C2%B7%20D1%20%C2%B7%20KV%20%C2%B7%20DO-F38020?style=flat-square&logo=cloudflare&logoColor=white)
 ![frontend](https://img.shields.io/badge/frontend-no%20build%20step-5F6578?style=flat-square)
@@ -39,6 +39,51 @@ phone, **Share** for phone-to-phone files, and a **To-Do** list.
 <img src="docs/screens/story.png" width="200" alt="The first onboarding screen">&nbsp;
 <img src="docs/screens/tools.png" width="200" alt="The Tools tab">
 </div>
+
+## What's new in 7.2.0
+
+**This fork is now its own deployment.** It deployed as `printloop-api` — the class app that is live today — so a
+push here would have replaced it. Everything that names an account resource now names a new one.
+
+- **`name = "printloop-shop-api"`**, its own D1 (`printloop-shop`), its own KV namespace, its own Pages project
+  (`printloop-shop`). Two deployments, one schema, no shared row: nothing here can touch a real student's print.
+- **`pages/config.js`, the CSP in `pages/_headers`, `ALLOW_ORIGIN` and the deploy workflow** all point at the new
+  origin. The CSP one is the quiet killer — a site whose `connect-src` does not list its own API looks like a broken
+  app, not a misconfigured one.
+- **Google sign-in is off** (`GOOGLE_CLIENT_ID = ""`) and the app falls back to emailed codes, with `DEV_OTP = "1"`
+  for the demo so a phone can sign in without a mail sender. **Remove `DEV_OTP` before you share the URL** — it
+  returns the login code in the API response.
+- **The deploy workflow verifies this deployment's own URLs**, not the class app's.
+
+**Version.** 7.2.0; the cache key moves to `pl-v200`.
+
+### Running it live (about ten minutes, once)
+
+```bash
+# 1. the two bindings — each prints an id
+npx wrangler d1 create printloop-shop
+npx wrangler kv namespace create FILES
+
+# 2. paste those ids into wrangler.toml (PASTE_D1_ID_HERE, PASTE_KV_ID_HERE)
+
+# 3. the schema, against the new database
+npx wrangler d1 execute printloop-shop --remote --file schema.sql
+
+# 4. the site, so the first deploy has a project to land in
+npx wrangler pages project create printloop-shop --production-branch main
+
+# 5. the three worker secrets
+npx wrangler secret put DESK_PIN      # the counter's PIN
+npx wrangler secret put SHOP_UPI      # the xerox's own UPI
+npx wrangler secret put SHOP_NAME
+
+# 6. two repo secrets, in GitHub → Settings → Secrets → Actions (secrets never copy to a fork)
+#    CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
+```
+
+Then push to `main` here and the workflow does the rest. The desk is `https://printloop-shop.pages.dev/desk.html`;
+the student app is `https://printloop-shop.pages.dev`. If your `workers.dev` subdomain is not `harshitnimje08`,
+change the one line in `pages/config.js` (and the CSP line beside it).
 
 ## What's new in 7.1.0
 
